@@ -169,9 +169,14 @@ function describeHieroglyph(n, { fractions = false } = {}) {
 }
 
 function formatNum(n) {
-  if (!Number.isFinite(n)) return n > 0 ? 'Infinity' : n < 0 ? '-Infinity' : 'NaN';
-  // Trim floating point noise
-  return parseFloat(n.toPrecision(12)).toString();
+  if (Number.isNaN(n)) return "Can't divide by zero";
+  if (!Number.isFinite(n)) return 'Too large';
+  // Trim floating point noise. Twelve digits hides what subtraction leaves
+  // behind (100−99.9); numbers too long for that keep the 15 digits a double
+  // holds reliably, and beyond 15 the e+ form shows that digits are missing.
+  const size = Math.abs(n);
+  const trimmed = parseFloat(n.toPrecision(size >= 1e11 ? 15 : 12));
+  return Math.abs(trimmed) >= 1e15 ? trimmed.toExponential() : trimmed.toString();
 }
 
 // Numbers (including the 1e+21 / 1.5e-8 forms formatNum emits), operators
@@ -192,7 +197,8 @@ function tokenize(src) {
 //   product = unary (('*' | '/') unary)*
 //   unary   = '-' unary | primary
 //   primary = number | '(' sum ')'
-// Returns null for empty or unfinished input like "5+" or "(2".
+// Returns null for empty or unfinished input like "5+" or "(2", and NaN when
+// anything is divided by zero.
 function evalExpression(expr) {
   if (!expr) return null;
   const tokens = tokenize(expr.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-'));
@@ -213,7 +219,7 @@ function evalExpression(expr) {
     while (tokens[pos] === '*' || tokens[pos] === '/') {
       const op = tokens[pos++];
       const rhs = unary();
-      value = op === '*' ? value * rhs : value / rhs;
+      value = op === '*' ? value * rhs : rhs === 0 ? NaN : value / rhs;
     }
     return value;
   }
@@ -325,15 +331,36 @@ function openGroup(expr) {
   return expr;
 }
 
+// The bracketed group at the end of the expression, with its negative sign if
+// it has one ("-(2+3)" in "5×-(2+3)"), or '' if it doesn't end in ")"
+function lastGroup(expr) {
+  if (!expr.endsWith(')')) return '';
+  let depth = 0;
+  for (let i = expr.length - 1; i >= 0; i--) {
+    if (expr[i] === ')') depth++;
+    else if (expr[i] === '(' && --depth === 0) return expr.slice(expr[i - 1] === '-' ? i - 1 : i);
+  }
+  return '';
+}
+
+// Flips the sign of the last number or bracketed group only: 10+5 → 10+-5
+function withSign(expr) {
+  const term = lastNumber(expr) || lastGroup(expr);
+  if (!term) return expr;
+  const head = expr.slice(0, -term.length);
+  if (term.startsWith('-')) return head + term.slice(1);
+  return Number(term) === 0 ? expr : head + '-' + term;
+}
+
 // Works like a phone calculator: after + or − it takes that percent of
 // what comes before it in the same bracket (50+10% → 50+5,
-// 2×(50+10% → 2×(50+5); otherwise it divides the last number by 100
-// (50×10% → 50×0.1, 10% → 0.1)
+// 2×(50+10% → 2×(50+5); otherwise it divides the last number or bracketed
+// group by 100 (50×10% → 50×0.1, 10% → 0.1, (50+50)% → 1)
 function withPercent(expr) {
-  const num = lastNumber(expr);
-  if (!num) return expr;
-  const head = expr.slice(0, -num.length);
-  let value = Number(num) / 100;
+  const term = lastNumber(expr) || lastGroup(expr);
+  if (!term) return expr;
+  const head = expr.slice(0, -term.length);
+  let value = evalExpression(term) / 100;
   if (head.endsWith('+') || head.endsWith('−')) {
     const base = evalExpression(openGroup(head.slice(0, -1)));
     if (base === null) return expr;
@@ -346,7 +373,7 @@ if (typeof module !== 'undefined') {
   module.exports = {
     toEgyptian, toFraction, unitFractions, describeHieroglyph, readGlyphs,
     formatNum, evalExpression,
-    withDigit, withBackspace, withOp, withDecimal, withPercent,
+    withDigit, withBackspace, withOp, withDecimal, withPercent, withSign,
     withOpenParen, withCloseParen, withClosedParens,
   };
 }

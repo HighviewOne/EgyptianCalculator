@@ -127,7 +127,9 @@ Both run automatically on every pull request. The browser tests serve the page w
 
 Brackets work like a phone calculator's: an unclosed bracket is closed for you in the preview and on `=` (`(2+3` → 5), and a number or bracket straight after another means multiply (`2(3+4)` → `2×(3+4)`).
 
-`%` works like a phone calculator: after `+` or `−` it takes that percent of what comes before (`50 + 10 %` → `50 + 5` = 55); otherwise it divides the last number by 100 (`50 × 10 %` → `50 × 0.1` = 5). Inside brackets, the percent is of what comes before it in the same bracket.
+`%` works like a phone calculator: after `+` or `−` it takes that percent of what comes before (`50 + 10 %` → `50 + 5` = 55); otherwise it divides the last number by 100 (`50 × 10 %` → `50 × 0.1` = 5). Inside brackets, the percent is of what comes before it in the same bracket. It also works on a closed bracket (`(50+50)%` → 1), and a number straight after a percent multiplies (`10 % 5` → `0.1 × 5`).
+
+`+/−` flips the sign of the last number or bracket only (`10+5` → `10+-5`). If you move to a button with `Tab`, `Enter` presses that button; otherwise it calculates.
 
 ---
 

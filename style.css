@@ -61,7 +61,7 @@ body {
   text-align: center;
   padding: 2.5rem 1rem 1rem;
 }
-.eye-of-ra {
+.eye-of-horus {
   font-size: 3rem;
   color: #f0c040;
   filter: drop-shadow(0 0 12px #f0c04088);
@@ -247,11 +247,29 @@ h1 {
   letter-spacing: 0.05em;
 }
 
+.sign-hint {
+  display: none;
+  font-size: 0.75rem;
+  color: #8fbf50;
+  letter-spacing: 0.05em;
+  text-align: right;
+}
+.display-area.hinting:not(.explaining) .sign-hint { display: block; }
+
 /* ── Unit-fraction toggle ── */
 .mode-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   margin: -6px 0 12px;
+}
+.fraction-help {
+  flex-basis: 100%;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #d0a870;
+  text-align: right;
 }
 .mode-toggle {
   font-family: 'Cinzel', var(--glyph-font), serif;
@@ -387,6 +405,27 @@ h1 {
   grid-column: span 2;
 }
 
+/* ── Legend ── */
+.legend-box {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #6b3f1a;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #d0a870;
+}
+.legend-box h2 { font-size: 0.8rem; color: #f0c040; letter-spacing: 0.05em; }
+.legend-box ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 18px;
+  margin: 6px 0;
+}
+.legend-box li { white-space: nowrap; position: relative; font-size: 0.85rem; }
+.legend-sign { font-family: var(--glyph-font), serif; font-size: 1.4rem; color: #f0c040; vertical-align: -0.1em; margin-right: 8px; }
+
 /* ── Footer ── */
 .temple-footer {
   position: relative;
@@ -418,7 +457,7 @@ h1 {
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .star, .eye-of-ra, .display-expression.flash { animation: none; }
+  .star, .eye-of-horus, .display-expression.flash { animation: none; }
   .btn { transition: none; }
   .btn:active { transform: none; }
 }

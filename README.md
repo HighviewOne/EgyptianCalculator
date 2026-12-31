@@ -32,10 +32,10 @@
 
 | Feature | Description |
 |---|---|
-| 𓂀 **Egyptian Aesthetic** | Dark starfield sky, gold/bronze palette, temple pillars, Eye of Ra |
+| 𓂀 **Egyptian Aesthetic** | Dark starfield sky, gold/bronze palette, temple pillars, Eye of Horus |
 | 𓏏 **Hieroglyphic Numerals** | Results displayed in authentic ancient Egyptian number glyphs |
 | 𓆣 **Full Calculator** | Addition, subtraction, multiplication, division, brackets, %, sign toggle, decimals, backspace |
-| 𓆼 **Read the Glyphs** | Hover or tap any hieroglyph to see what it's worth (𓆼 lotus flower · 1,000) |
+| 𓆼 **Read the Glyphs** | Hover or tap any hieroglyph to see what it's worth (𓆼 lotus flower · 1,000), with a legend below the keys |
 | 𓂋 **Unit Fractions** | Optional Egyptian-style fractions: 2/7 = 1/4 + 1/28, with the special 2/3 sign 𓂌 |
 | 𓋹 **Live Preview** | Answer appears as you type — no need to hit equals first |
 | 𓌀 **Keyboard Support** | Every button has a key, plus `F` for unit fractions — see Keyboard Shortcuts below |
@@ -66,7 +66,9 @@ Numbers are converted to ancient Egyptian hieroglyphics in real time. Hover over
 | Hobble | 10 | 𓎆 |
 | Stroke | 1 | 𓏺 |
 
-Turn on **Unit fractions** to see the fractional part of an answer the way scribes wrote it, as a sum of distinct unit fractions (2/7 = 1/4 + 1/28). Each 1/n is the mouth sign 𓂋 followed by the numeral for n. The one exception is 2/3, which had its own sign 𓂌 and comes first whenever a fraction reaches it, as in the Rhind Papyrus (3/4 = 2/3 + 1/12). If an answer has no simple fraction (like π), or the split would need more than five terms, it is rounded as usual.
+Turn on **Unit fractions** to see the fractional part of an answer as scribes did, as a sum of distinct unit fractions (2/7 = 1/4 + 1/28). Scribes wrote 1/n with the mouth sign 𓂋 above the numeral for n; here it goes in front, so the answer fits on one line. A few fractions had signs of their own. The calculator uses the one for 2/3, 𓂌, and takes it out first whenever a fraction reaches it (3/4 = 2/3 + 1/12), as the Rhind Papyrus does for 7/10 (2/3 + 1/30).
+
+The rest is split with a modern method (always take the largest unit fraction that fits), so the pieces often differ from the ones scribes chose: 2/9 comes out as 1/5 + 1/45, where the Rhind Papyrus has 1/6 + 1/18. If an answer has no simple fraction (like π), or the split would need more than five terms, it is rounded as usual.
 
 > Numbers up to **9,999,999** are supported in hieroglyphic form. The Egyptian system had no zero, negatives or decimals, so a short note under the glyphs flags when a result is negative, rounded, zero or too large.
 

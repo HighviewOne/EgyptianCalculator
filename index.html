@@ -29,7 +29,7 @@
     <div class="stars" id="stars"></div>
 
     <header class="temple-header">
-      <div class="eye-of-ra" aria-hidden="true">𓂀</div>
+      <div class="eye-of-horus" aria-hidden="true">𓂀</div>
       <h1><span aria-hidden="true">𓂀 </span>Calculator of the Pharaohs<span aria-hidden="true"> 𓂀</span></h1>
       <div class="hieroglyph-strip" aria-hidden="true">𓀀 𓁿 𓂋 𓆣 𓇋 𓈖 𓉐 𓊪 𓋹 𓌀 𓍿 𓎛 𓏏 𓐍</div>
     </header>
@@ -53,15 +53,19 @@
           <div class="note-row">
             <div class="display-hieroglyph-note" id="hieroglyph-note" aria-live="polite"></div>
             <div class="glyph-info" id="glyph-info" aria-hidden="true"></div>
+            <div class="sign-hint" aria-hidden="true">Tap a sign to see its value</div>
           </div>
           <div class="visually-hidden" id="spoken-glyphs" aria-live="polite"></div>
         </div>
 
         <div class="mode-row">
           <button class="mode-toggle" id="fraction-toggle" data-action="fractions"
-                  aria-pressed="false" title="Show fractions as Egyptian unit fractions (F)">
+                  aria-pressed="false" aria-describedby="fraction-help" title="Show fractions as Egyptian unit fractions (F)">
             <span aria-hidden="true">𓂋 </span>Unit fractions
           </button>
+          <p class="fraction-help" id="fraction-help" hidden>
+            Scribes wrote fractions as sums of 1/n. Here 𓂋 means “1 over”, and 𓂌 is 2/3.
+          </p>
         </div>
 
         <div class="button-grid">
@@ -99,6 +103,13 @@
           <button class="btn btn-num" data-action="decimal" aria-label="Decimal point">.</button>
           <button class="btn btn-equals" data-action="equals" aria-label="Equals">𓋹 <span class="op-sign">=</span></button>
         </div>
+
+        <!-- Filled in by calculator.js -->
+        <section class="legend-box" aria-labelledby="legend-title">
+          <h2 id="legend-title">What the signs are worth</h2>
+          <ul id="legend"></ul>
+          <p>Signs on the keys and borders are decoration.</p>
+        </section>
       </div>
 
       <div class="pillar right-pillar" aria-hidden="true">

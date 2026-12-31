@@ -54,7 +54,9 @@ test('describeHieroglyph flags negative, rounded, zero and too-large results', (
   assert.deepEqual(describeHieroglyph(2.6), { glyphs: '𓏺𓏺𓏺', note: '≈ rounded' });
   assert.deepEqual(describeHieroglyph(-2.5), { glyphs: '𓏺𓏺𓏺', note: 'negative · ≈ rounded' });
   assert.deepEqual(describeHieroglyph(0), { glyphs: '', note: 'no hieroglyph for zero' });
-  assert.deepEqual(describeHieroglyph(0.4), { glyphs: '', note: 'rounds to 0 — no hieroglyph for zero' });
+  assert.deepEqual(describeHieroglyph(0.4), { glyphs: '', note: 'less than 1 — try Unit fractions' });
+  // Nothing to gain from fraction mode here
+  assert.deepEqual(describeHieroglyph(1e-9), { glyphs: '', note: 'rounds to 0 — no hieroglyph for zero' });
   assert.deepEqual(describeHieroglyph(12000000), { glyphs: '', note: 'too large for hieroglyphs' });
   assert.deepEqual(describeHieroglyph(Infinity), { glyphs: '', note: '' });
 });

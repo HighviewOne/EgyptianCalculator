@@ -27,9 +27,10 @@ function toEgyptian(n) {
 
 /* ── Egyptian unit fractions ── */
 // Scribes wrote fractions as sums of distinct unit fractions, each 1/n drawn
-// as the mouth sign 𓂋 over the numeral n. The one exception was 2/3, which
-// had its own sign 𓂌 and was written first whenever a fraction reached it
-// (5/6 = 2/3 + 1/6).
+// as the mouth sign 𓂋 over the numeral n (here it goes in front, to fit one
+// line). A few fractions had signs of their own; this uses the one for 2/3,
+// 𓂌, taking it out first whenever a fraction reaches it (5/6 = 2/3 + 1/6).
+// The splits are a modern method's, not always the ones scribes chose.
 const FRACTION_MARK = '𓂋';
 const TWO_THIRDS = '𓂌';
 const MAX_UNIT_FRACTIONS = 5;
@@ -160,7 +161,8 @@ function describeHieroglyph(n, { fractions = false } = {}) {
   if (rounded > 9999999) return { glyphs: '', note: 'too large for hieroglyphs' };
   if (rounded === 0) {
     if (n === 0) return { glyphs: '', note: 'no hieroglyph for zero' };
-    return { glyphs: '', note: fractions ? 'rounds to 0 (no simple fraction)' : 'rounds to 0 — no hieroglyph for zero' };
+    if (fractions) return { glyphs: '', note: 'rounds to 0 (no simple fraction)' };
+    return { glyphs: '', note: describeFraction(n) ? 'less than 1 — try Unit fractions' : 'rounds to 0 — no hieroglyph for zero' };
   }
   const notes = [];
   if (n < 0) notes.push('negative');
@@ -371,6 +373,7 @@ function withPercent(expr) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    EGYPTIAN_GLYPHS, formatCount,
     toEgyptian, toFraction, unitFractions, describeHieroglyph, readGlyphs,
     formatNum, evalExpression,
     withDigit, withBackspace, withOp, withDecimal, withPercent, withSign,

@@ -203,6 +203,42 @@ test('hovering or tapping a glyph shows what it is worth', async ({ page }) => {
   await expect(note(page)).toBeVisible();
 });
 
+test('the tap hint shows until a sign has been explained, then stays away', async ({ page }) => {
+  const hint = page.locator('.sign-hint');
+  await expect(hint).toBeHidden();
+  await page.keyboard.type('12');
+  await expect(hint).toBeVisible();
+  await page.keyboard.type('.5');        // the "rounded" note needs the line
+  await expect(hint).toBeHidden();
+  await expect(note(page)).toHaveText('≈ rounded');
+  await page.keyboard.press('Escape');
+  await page.keyboard.type('12');
+  await glyphs(page).locator('.glyph').first().click();
+  await expect(page.locator('#glyph-info')).toHaveText('𓎆 hobble · 10');
+  await page.reload();
+  await page.keyboard.type('12');
+  await expect(glyphs(page)).toHaveText('𓎆𓏺𓏺');
+  await expect(hint).toBeHidden();
+});
+
+test('the legend lists every sign with its value, smallest first', async ({ page }) => {
+  const items = page.getByRole('region', { name: 'What the signs are worth' }).getByRole('listitem');
+  await expect(items).toHaveText(['𓏺stroke: 1', '𓎆hobble: 10', '𓍢coiled rope: 100', '𓆼lotus flower: 1,000',
+    '𓂭pointing finger: 10,000', '𓆐tadpole: 100,000', '𓁨astonished man: 1,000,000']);
+});
+
+test('unit fractions are suggested for small answers and explained when on', async ({ page }) => {
+  const help = page.locator('#fraction-help');
+  await page.keyboard.type('2/7');
+  await expect(note(page)).toHaveText('less than 1 — try Unit fractions');
+  await expect(help).toBeHidden();
+  await page.getByRole('button', { name: 'Unit fractions' }).click();
+  await expect(help).toBeVisible();
+  await expect(note(page)).toHaveText('1/4 + 1/28');
+  await page.reload();
+  await expect(help).toBeVisible();
+});
+
 test('fractions are explained as a whole', async ({ page }) => {
   await page.getByRole('button', { name: 'Unit fractions' }).click();
   await page.keyboard.type('1+5/6');
@@ -259,6 +295,18 @@ for (const width of [320, 375, 1280]) {
       expect(box.x, selector).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
     }
+  });
+}
+
+// Real browser windows, toolbars subtracted: Galaxy A15 in Chrome, iPhone 13 in Safari
+for (const [width, height] of [[384, 699], [390, 664]]) {
+  test(`display and keys fit a ${width}×${height} phone window without scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    await page.keyboard.type('(1200+34)*2');
+    await expect(preview(page)).toHaveText('= 2468');
+    const equals = await page.getByRole('button', { name: 'Equals' }).boundingBox();
+    expect(equals.y + equals.height).toBeLessThanOrEqual(height);
   });
 }
 

@@ -16,7 +16,23 @@ const fractionToggle = document.getElementById('fraction-toggle');
 // Unit-fraction mode, remembered per browser when storage is available
 let showFractions = false;
 try { showFractions = localStorage.getItem('unitFractions') === 'on'; } catch {}
-fractionToggle.setAttribute('aria-pressed', showFractions);
+showFractionMode();
+
+function showFractionMode() {
+  fractionToggle.setAttribute('aria-pressed', showFractions);
+  document.getElementById('fraction-help').hidden = !showFractions;
+}
+
+// "Tap a sign" hint, shown under an answer until a sign has been explained once
+let hintNeeded = true;
+try { hintNeeded = localStorage.getItem('signHint') !== 'seen'; } catch {}
+
+function hintSeen() {
+  if (!hintNeeded) return;
+  hintNeeded = false;
+  displayEl.classList.remove('hinting');
+  try { localStorage.setItem('signHint', 'seen'); } catch {}
+}
 
 let hieroglyphValue = null;
 
@@ -27,6 +43,8 @@ function showHieroglyph(n) {
     : describeHieroglyph(n, { fractions: showFractions });
   renderGlyphs(glyphs);
   noteEl.textContent = note;
+  // The hint borrows the note's line, so only when there's no note
+  displayEl.classList.toggle('hinting', Boolean(hintNeeded && glyphs && !note));
 }
 
 // Has screen readers read the glyph line out: on "=" and when the fraction
@@ -72,7 +90,10 @@ function explain(text, glyph = null) {
   displayEl.classList.toggle('explaining', Boolean(text));
 }
 
-const explainGlyph = glyph => explain(`${glyph.textContent} ${glyph.dataset.label}`, glyph);
+function explainGlyph(glyph) {
+  hintSeen();
+  explain(`${glyph.textContent} ${glyph.dataset.label}`, glyph);
+}
 
 // Mouse: follow the pointer. Touch: a tap shows the label until the next
 // tap elsewhere (touch pointers "leave" as soon as the finger lifts).
@@ -224,7 +245,7 @@ exprEl.addEventListener('animationend', () => exprEl.classList.remove('flash'));
 
 function toggleFractions() {
   showFractions = !showFractions;
-  fractionToggle.setAttribute('aria-pressed', showFractions);
+  showFractionMode();
   try { localStorage.setItem('unitFractions', showFractions ? 'on' : 'off'); } catch {}
   showHieroglyph(hieroglyphValue);
   speakGlyphs();
@@ -282,6 +303,21 @@ document.addEventListener('keydown', e => {
   // and '/' from opening Firefox quick find
   e.preventDefault();
 });
+
+/* ── Legend ── */
+// Smallest first, from the same table the answers are built with
+document.getElementById('legend').append(...[...EGYPTIAN_GLYPHS].reverse().map(({ value, glyph, name }) => {
+  const item = document.createElement('li');
+  const sign = document.createElement('span');
+  sign.className = 'legend-sign';
+  sign.setAttribute('aria-hidden', 'true');
+  sign.textContent = glyph;
+  const spoken = document.createElement('span');
+  spoken.className = 'visually-hidden';
+  spoken.textContent = `${name}: `;
+  item.append(sign, spoken, formatCount(value));
+  return item;
+}));
 
 /* ── Starfield ── */
 (function buildStars() {

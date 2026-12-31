@@ -74,6 +74,22 @@ test('keyboard input, including negative operands', async ({ page }) => {
   await expect(display(page)).toHaveText('-1');
 });
 
+test('Backspace clears a result like 1e+21 instead of turning it into 100', async ({ page }) => {
+  await page.keyboard.type('1000000000000*1000000000=');
+  await expect(display(page)).toHaveText('1e+21');
+  await page.keyboard.press('Backspace');
+  await expect(display(page)).toHaveText('0');
+});
+
+test('a whole answer shows no rounding note in either mode', async ({ page }) => {
+  await page.keyboard.type('4.35*100=');
+  await expect(display(page)).toHaveText('435');
+  await expect(note(page)).toHaveText('');
+  await page.keyboard.press('f');
+  await expect(glyphs(page)).toHaveText('𓍢𓍢𓍢𓍢𓎆𓎆𓎆𓏺𓏺𓏺𓏺𓏺');
+  await expect(note(page)).toHaveText('');
+});
+
 test('Escape, Delete and C all clear', async ({ page }) => {
   for (const key of ['Escape', 'Delete', 'c', 'C']) {
     await page.keyboard.type('42');

@@ -82,6 +82,8 @@ function describeFraction(n) {
   const fraction = toFraction(abs - whole);
   if (!fraction) return null;
   let [num, den] = fraction;
+  // Within noise of a whole number: nothing left to write as a fraction
+  if (num === 0 || num === den) return null;
   // Take out 2/3 first when the fraction is at least that big
   const hasTwoThirds = 3 * num >= 2 * den;
   if (hasTwoThirds) [num, den] = [3 * num - 2 * den, 3 * den];
@@ -147,6 +149,9 @@ function readGlyphs(glyphs) {
 // million. Decimals are rounded unless `fractions` asks for unit fractions.
 function describeHieroglyph(n, { fractions = false } = {}) {
   if (!Number.isFinite(n)) return { glyphs: '', note: '' };
+  // Describe the number as displayed: 4.35×100 is 434.99999999999994 inside
+  // but shows as 435
+  n = Number(formatNum(n));
   if (fractions && !Number.isInteger(n)) {
     const described = describeFraction(n);
     if (described) return described;
@@ -282,6 +287,13 @@ function withDigit(expr, digit) {
   return expr + digit;
 }
 
+function withBackspace(expr) {
+  // A result like 1e+21 goes as a whole; losing one character would leave
+  // 1e+2, a very different number
+  const num = lastNumber(expr);
+  return expr.slice(0, num.includes('e') ? -num.length : -1);
+}
+
 function withOp(expr, op) {
   // Minus at the start, or straight after an operator or "(", negates the
   // next number
@@ -334,7 +346,7 @@ if (typeof module !== 'undefined') {
   module.exports = {
     toEgyptian, toFraction, unitFractions, describeHieroglyph, readGlyphs,
     formatNum, evalExpression,
-    withDigit, withOp, withDecimal, withPercent,
+    withDigit, withBackspace, withOp, withDecimal, withPercent,
     withOpenParen, withCloseParen, withClosedParens,
   };
 }

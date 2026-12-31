@@ -1,12 +1,14 @@
 /* ── State ── */
 let expression = '';
 let justCalculated = false;
+let justPercent = false;   // a percent is complete: 10% then 5 means 0.1×5, not 0.15
 
 const exprEl   = document.getElementById('expression');
 const resultEl = document.getElementById('result');
 const hierEl   = document.getElementById('hieroglyph-num');
 const noteEl   = document.getElementById('hieroglyph-note');
 const infoEl   = document.getElementById('glyph-info');
+const spokenEl = document.getElementById('spoken-glyphs');
 const displayEl = document.getElementById('display');
 
 const fractionToggle = document.getElementById('fraction-toggle');
@@ -25,6 +27,12 @@ function showHieroglyph(n) {
     : describeHieroglyph(n, { fractions: showFractions });
   renderGlyphs(glyphs);
   noteEl.textContent = note;
+}
+
+// Has screen readers read the glyph line out: on "=" and when the fraction
+// mode changes, but not on every key, which would talk over the typing
+function speakGlyphs() {
+  spokenEl.textContent = hierEl.getAttribute('aria-label') || '';
 }
 
 /* ── Glyph explanations ── */
@@ -97,10 +105,16 @@ function showExpression(text) {
 
 function updateDisplay() {
   showExpression(expression || '0');
+  justPercent = false;
+  spokenEl.textContent = '';
 
   // Live preview while typing, with any open brackets closed
   const preview = evalExpression(withClosedParens(expression));
-  if (preview !== null && expression !== String(preview)) {
+  if (preview !== null && !Number.isFinite(preview)) {
+    // Perhaps only halfway through typing 5÷0.5, so say nothing until "="
+    resultEl.textContent = '';
+    showHieroglyph(null);
+  } else if (preview !== null && expression !== formatNum(preview)) {
     resultEl.textContent = '= ' + formatNum(preview);
     showHieroglyph(preview);
   } else {
@@ -111,11 +125,15 @@ function updateDisplay() {
 }
 
 /* ── Input handlers ── */
+// Before a new number: replace a finished answer, or multiply a finished percent
+function startNumber() {
+  if (justCalculated) expression = '';
+  else if (justPercent) expression += '×';
+  justCalculated = false;
+}
+
 function appendNum(digit) {
-  if (justCalculated) {
-    expression = '';
-    justCalculated = false;
-  }
+  startNumber();
   expression = withDigit(expression, digit);
   updateDisplay();
 }
@@ -127,7 +145,7 @@ function appendOp(op) {
 }
 
 function appendDecimal() {
-  if (justCalculated) { expression = ''; justCalculated = false; }
+  startNumber();
   expression = withDecimal(expression);
   updateDisplay();
 }
@@ -158,18 +176,18 @@ function backspace() {
 
 function toggleSign() {
   if (!expression) return;
-  const val = evalExpression(withClosedParens(expression));
-  if (val !== null) {
-    expression = formatNum(-val);
-    justCalculated = false;
-    updateDisplay();
-  }
+  const wasPercent = justPercent;
+  expression = withSign(expression);
+  updateDisplay();
+  justPercent = wasPercent;
 }
 
 function percent() {
+  const before = expression;
   expression = withPercent(expression);
   justCalculated = false;
   updateDisplay();
+  justPercent = expression !== before;
 }
 
 function calculate() {
@@ -177,7 +195,7 @@ function calculate() {
   const result = evalExpression(withClosedParens(expression));
   if (result === null) return;
 
-  // Infinity/NaN can't be computed on further — show it, then start fresh
+  // Dividing by zero, or a number too large to hold: say so, then start fresh
   if (!Number.isFinite(result)) {
     expression = '';
     resultEl.textContent = '';
@@ -192,6 +210,7 @@ function calculate() {
   resultEl.textContent = '';
   exprEl.textContent = formatted;
   showHieroglyph(result);
+  speakGlyphs();
   justCalculated = true;
 
   // Gold flash on equals; removing the class and forcing a reflow restarts
@@ -208,6 +227,7 @@ function toggleFractions() {
   fractionToggle.setAttribute('aria-pressed', showFractions);
   try { localStorage.setItem('unitFractions', showFractions ? 'on' : 'off'); } catch {}
   showHieroglyph(hieroglyphValue);
+  speakGlyphs();
 }
 
 /* ── Buttons ── */
@@ -233,9 +253,16 @@ document.querySelector('.calculator').addEventListener('click', e => {
 });
 
 /* ── Keyboard support ── */
+// Whether the focused button was reached with Tab, so Enter should press it.
+// After a click, or once the user goes on typing, Enter means "=" instead.
+let tabbing = false;
+document.addEventListener('pointerdown', () => { tabbing = false; });
+
 document.addEventListener('keydown', e => {
   // Leave browser shortcuts (Ctrl +/- zoom, etc.) alone
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Tab') tabbing = true;
+  if (e.key === 'Enter' && tabbing && e.target.closest?.('.calculator button')) return;
   if (e.key >= '0' && e.key <= '9') appendNum(e.key);
   else if (e.key === '.') appendDecimal();
   else if (e.key === '+') appendOp('+');
@@ -250,6 +277,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === '%') percent();
   else if (e.key === 'f' || e.key === 'F') toggleFractions();
   else return;
+  tabbing = false;
   // Handled: stop Enter from also clicking the last-focused button,
   // and '/' from opening Firefox quick find
   e.preventDefault();

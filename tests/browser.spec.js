@@ -90,6 +90,57 @@ test('a whole answer shows no rounding note in either mode', async ({ page }) =>
   await expect(note(page)).toHaveText('');
 });
 
+test('sign toggle keeps the rest of the sum and never gets stuck', async ({ page }) => {
+  await press(page, '1', '0', 'Add', '5', 'Toggle sign');
+  await expect(display(page)).toHaveText('10+-5');
+  await expect(preview(page)).toHaveText('= 5');
+  await press(page, 'All clear', '1', 'Divide', '0', 'Toggle sign');
+  await expect(display(page)).toHaveText('1÷0');
+  // A finished answer stays finished: the next digit starts a new number
+  await press(page, 'All clear', '5', 'Equals', 'Toggle sign');
+  await expect(display(page)).toHaveText('-5');
+  await press(page, '3');
+  await expect(display(page)).toHaveText('3');
+});
+
+test('a number after a percent multiplies', async ({ page }) => {
+  await page.keyboard.type('10%5');
+  await expect(display(page)).toHaveText('0.1×5');
+  await page.keyboard.press('Escape');
+  await page.keyboard.type('10%.5');
+  await expect(display(page)).toHaveText('0.1×0.5');
+  await page.keyboard.press('Escape');
+  await page.keyboard.type('10%=7');
+  await expect(display(page)).toHaveText('7');
+});
+
+test('Enter presses a button reached with Tab, but means = once typing resumes', async ({ page }) => {
+  const toggle = page.getByRole('button', { name: 'Unit fractions' });
+  await page.keyboard.type('5+3');
+  await page.keyboard.press('Tab');
+  await toggle.focus();   // Tab order varies between engines, so land on it directly
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(display(page)).toHaveText('5+3');
+  await page.keyboard.type('1');
+  await page.keyboard.press('Enter');
+  await expect(display(page)).toHaveText('36');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('answers and fraction mode are read out, typing is not', async ({ page }) => {
+  const spoken = page.locator('#spoken-glyphs');
+  await page.keyboard.type('1/2');
+  await expect(spoken).toHaveText('');
+  await page.keyboard.press('f');
+  await expect(spoken).toHaveText('1/2');
+  await page.keyboard.type('+11.5=');
+  await expect(spoken).toHaveText('1 × hobble (10), 2 × stroke (1)');
+  await page.keyboard.type('7');
+  await expect(spoken).toHaveText('');
+  await expect(page.getByRole('main')).toHaveCount(1);
+});
+
 test('Escape, Delete and C all clear', async ({ page }) => {
   for (const key of ['Escape', 'Delete', 'c', 'C']) {
     await page.keyboard.type('42');
@@ -105,10 +156,12 @@ test('Enter calculates instead of re-clicking the last button', async ({ page })
   await expect(display(page)).toHaveText('8');
 });
 
-test('dividing by zero shows Infinity and starts fresh', async ({ page }) => {
+test('dividing by zero says so and starts fresh', async ({ page }) => {
   await page.keyboard.type('5/0');
+  await expect(preview(page)).toHaveText('');   // could still become 5÷0.5
+  await expect(glyphs(page)).toHaveText('');
   await page.keyboard.press('Enter');
-  await expect(display(page)).toHaveText('Infinity');
+  await expect(display(page)).toHaveText("Can't divide by zero");
   await page.keyboard.type('2');
   await expect(display(page)).toHaveText('2');
 });

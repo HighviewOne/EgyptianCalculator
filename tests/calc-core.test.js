@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   toEgyptian, toFraction, unitFractions, describeHieroglyph, readGlyphs,
   formatNum, evalExpression,
-  withDigit, withBackspace, withOp, withDecimal, withPercent,
+  withDigit, withBackspace, withOp, withDecimal, withPercent, withSign,
   withOpenParen, withCloseParen, withClosedParens,
 } = require('../calc-core.js');
 
@@ -63,9 +63,9 @@ test('formatNum trims floating point noise', () => {
   assert.equal(formatNum(0.1 + 0.2), '0.3');
   assert.equal(formatNum(-15), '-15');
   assert.equal(formatNum(1e21), '1e+21');
-  assert.equal(formatNum(Infinity), 'Infinity');
-  assert.equal(formatNum(-Infinity), '-Infinity');
-  assert.equal(formatNum(NaN), 'NaN');
+  assert.equal(formatNum(Infinity), 'Too large');
+  assert.equal(formatNum(-Infinity), 'Too large');
+  assert.equal(formatNum(NaN), "Can't divide by zero");
 });
 
 test('evalExpression handles the calculator symbols', () => {
@@ -74,7 +74,8 @@ test('evalExpression handles the calculator symbols', () => {
   assert.equal(evalExpression('3−8'), -5);
   assert.equal(evalExpression('5−-3'), 8);
   assert.equal(evalExpression('1e+21+1'), 1e21);
-  assert.equal(evalExpression('5÷0'), Infinity);
+  assert.ok(Number.isNaN(evalExpression('5÷0')));
+  assert.ok(Number.isNaN(evalExpression('1÷(1÷0)')));
 });
 
 test('evalExpression follows operator precedence and parentheses', () => {
@@ -305,7 +306,6 @@ test('unclosed brackets are closed for the answer', () => {
 test('percent inside brackets uses the bracketed total', () => {
   assert.equal(withPercent('(50+10'), '(50+5');
   assert.equal(withPercent('2×(50+10'), '2×(50+5');
-  assert.equal(withPercent('(2+3)'), '(2+3)');
   assert.equal(withPercent('(2+3)+10'), '(2+3)+0.5');
   assert.equal(withPercent('10×(2+(50+10'), '10×(2+(50+5');
 });
@@ -335,4 +335,31 @@ test('backspace removes one character, or the whole of a result like 1e+21', () 
   assert.equal(withBackspace('-1.5e-8'), '');
   assert.equal(withBackspace('2+1e+21'), '2+');
   assert.equal(withBackspace('1e+21+5'), '1e+21+');
+});
+
+test('long whole numbers keep every digit up to 15, then switch to the e+ form', () => {
+  assert.equal(formatNum(evalExpression('1234567890123+1')), '1234567890124');
+  assert.equal(formatNum(123456789012345), '123456789012345');
+  assert.equal(formatNum(1234567890123456), '1.23456789012346e+15');
+  // Noise left by subtraction still has to disappear
+  assert.equal(formatNum(evalExpression('100−99.9')), '0.1');
+});
+
+test('percent of a closed bracket', () => {
+  assert.equal(withPercent('(50+50)'), '1');
+  assert.equal(withPercent('200+(5+5)'), '200+20');
+  assert.equal(withPercent('2×(20+(10+20))'), '2×0.5');
+  assert.equal(withPercent('3×-(50)'), '3×-0.5');
+  assert.equal(withPercent('(1÷0)'), '(1÷0)');
+});
+
+test('sign toggle flips only the last number or bracket', () => {
+  for (const [from, to] of [['5', '-5'], ['10+5', '10+-5'], ['2+(3', '2+(-3'], ['7−1.5', '7−-1.5'],
+    ['1e+21', '-1e+21'], ['2×(3+4)', '2×-(3+4)'], ['((1+2)×3)', '-((1+2)×3)']]) {
+    assert.equal(withSign(from), to);
+    assert.equal(withSign(to), from);
+  }
+  for (const same of ['', '0', '1÷0', '5+', '(']) assert.equal(withSign(same), same);
+  assert.equal(evalExpression(withSign('10+5')), 5);
+  assert.equal(evalExpression(withSign('2×(3+4)')), -14);
 });

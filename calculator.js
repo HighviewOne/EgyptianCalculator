@@ -338,3 +338,9 @@ document.getElementById('legend').append(...[...EGYPTIAN_GLYPHS].reverse().map((
 
 /* ── Initial render ── */
 updateDisplay();
+
+/* ── Offline copy ── */
+// Service workers need http(s); opened from disk, the page works without one
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

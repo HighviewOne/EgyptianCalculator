@@ -151,7 +151,7 @@ function appendCloseParen() {
 }
 
 function backspace() {
-  expression = expression.slice(0, -1);
+  expression = withBackspace(expression);
   justCalculated = false;
   updateDisplay();
 }

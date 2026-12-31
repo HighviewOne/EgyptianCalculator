@@ -174,7 +174,7 @@ h1 {
 }
 .display-hieroglyph {
   font-family: var(--glyph-font), serif;
-  font-size: 1.4rem;
+  font-size: 1.75rem;
   color: #a8d060;
   text-shadow: 0 0 8px #6ab03044;
   letter-spacing: 0.05em;
@@ -333,6 +333,14 @@ h1 {
   background: linear-gradient(145deg, #5a3300, #7a4800);
   border-color: #f0c040;
   box-shadow: 0 3px 12px #00000088, 0 0 16px #f0c04044;
+}
+
+/* The sign itself, larger than the decorative glyph beside it; the line
+   height keeps the button the same height as its neighbours */
+.op-sign {
+  font-size: 1.5rem;
+  line-height: 0;
+  vertical-align: -0.12em;
 }
 
 /* Function buttons (AC, +/-, %) */

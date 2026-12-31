@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   toEgyptian, toFraction, unitFractions, describeHieroglyph, readGlyphs,
   formatNum, evalExpression,
-  withDigit, withOp, withDecimal, withPercent,
+  withDigit, withBackspace, withOp, withDecimal, withPercent,
   withOpenParen, withCloseParen, withClosedParens,
 } = require('../calc-core.js');
 
@@ -308,4 +308,31 @@ test('percent inside brackets uses the bracketed total', () => {
   assert.equal(withPercent('(2+3)'), '(2+3)');
   assert.equal(withPercent('(2+3)+10'), '(2+3)+0.5');
   assert.equal(withPercent('10×(2+(50+10'), '10×(2+(50+5');
+});
+
+test('whole answers with floating-point noise are not called rounded', () => {
+  for (const [expr, whole] of [['4.35×100', 435], ['0.07×100', 7], ['0.28×75', 21]]) {
+    const value = evalExpression(expr);
+    assert.notEqual(value, whole, `${expr} should carry noise for this test to mean anything`);
+    for (const fractions of [false, true]) {
+      assert.deepEqual(describeHieroglyph(value, { fractions }), { glyphs: toEgyptian(whole), note: '' }, expr);
+    }
+  }
+});
+
+test('fraction mode always explains a value too close to a whole number to split', () => {
+  const f = n => describeHieroglyph(n, { fractions: true });
+  assert.deepEqual(f(1e-9), { glyphs: '', note: 'rounds to 0 (no simple fraction)' });
+  assert.deepEqual(f(4.9999999999), { glyphs: toEgyptian(5), note: '≈ rounded (no simple fraction)' });
+  assert.deepEqual(f(5.0000000001), { glyphs: toEgyptian(5), note: '≈ rounded (no simple fraction)' });
+});
+
+test('backspace removes one character, or the whole of a result like 1e+21', () => {
+  assert.equal(withBackspace('12+3'), '12+');
+  assert.equal(withBackspace('12+'), '12');
+  assert.equal(withBackspace(''), '');
+  assert.equal(withBackspace('1e+21'), '');
+  assert.equal(withBackspace('-1.5e-8'), '');
+  assert.equal(withBackspace('2+1e+21'), '2+');
+  assert.equal(withBackspace('1e+21+5'), '1e+21+');
 });

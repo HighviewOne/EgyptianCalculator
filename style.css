@@ -453,6 +453,14 @@ h1 {
   h1 { font-size: 1rem; }
   h1 > [aria-hidden] { display: none; }   /* the big eye above already frames the title */
   .hieroglyph-strip { font-size: 0.95rem; letter-spacing: 0.12em; }
+  /* A short header, so the display and every key fit on one screen */
+  .temple-header { padding: 0.5rem 1rem 0; }
+  .temple-header .hieroglyph-strip { display: none; }
+  .eye-of-horus { font-size: 1.9rem; line-height: 1.2; }
+  h1 { margin: 0.2rem 0 0; }
+  .calculator-wrapper { margin-top: 0.6rem; }
+  .display-area { margin-bottom: 14px; }
+  .button-grid { gap: 8px; }
 }
 
 /* ── Reduced motion ── */

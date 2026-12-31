@@ -298,6 +298,18 @@ for (const width of [320, 375, 1280]) {
   });
 }
 
+// Real browser windows, toolbars subtracted: Galaxy A15 in Chrome, iPhone 13 in Safari
+for (const [width, height] of [[384, 699], [390, 664]]) {
+  test(`display and keys fit a ${width}×${height} phone window without scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    await page.keyboard.type('(1200+34)*2');
+    await expect(preview(page)).toHaveText('= 2468');
+    const equals = await page.getByRole('button', { name: 'Equals' }).boundingBox();
+    expect(equals.y + equals.height).toBeLessThanOrEqual(height);
+  });
+}
+
 test('the largest number shows every glyph, wrapping instead of clipping', async ({ page }) => {
   await page.keyboard.type('9999999');
   await expect(glyphs(page).locator('.glyph')).toHaveCount(63);

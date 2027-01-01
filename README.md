@@ -40,6 +40,7 @@
 | 𓋹 **Live Preview** | Answer appears as you type — no need to hit equals first |
 | 𓌀 **Keyboard Support** | Every button has a key, plus `F` for unit fractions — see Keyboard Shortcuts below |
 | 𓀀 **Accessible** | Spoken button names and readings, visible focus, honours reduced-motion settings |
+| 𓊪 **Works Offline** | Install it from the browser menu (Add to Home Screen); after one visit it runs without a connection |
 | 𓇋 **No Dependencies** | Pure HTML · CSS · JS — zero build steps, zero frameworks |
 | 𓉐 **Responsive** | Works on desktop and phones, down to 320px wide |
 | 𓊹 **Tested** | Unit tests plus browser tests in Chrome, Firefox, Safari's engine and phone screens on every pull request |
@@ -94,6 +95,9 @@ EgyptianCalculator/
 ├── calc-core.js          # Pure logic: numerals, fractions, glyph readings, evaluation, input editing
 ├── calculator.js         # Display, buttons, keyboard & glyph explanations
 ├── favicon.svg           # Gold ankh tab icon
+├── manifest.webmanifest  # App name, colours and icons for installing
+├── sw.js                 # Offline copy (list new files here)
+├── icons/                # Home-screen icons
 ├── og-image.jpg          # Link-preview image (1200×630)
 ├── screenshot.jpg        # README screenshot
 ├── tests/                # Unit tests (*.test.js) and browser tests (*.spec.js)

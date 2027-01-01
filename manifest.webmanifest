@@ -1,0 +1,16 @@
+{
+  "name": "Calculator of the Pharaohs",
+  "short_name": "Pharaoh Calc",
+  "description": "A calculator that shows every answer in Egyptian hieroglyphic numerals.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#140b04",
+  "theme_color": "#140b04",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
